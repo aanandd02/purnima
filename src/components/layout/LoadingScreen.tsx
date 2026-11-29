@@ -7,7 +7,14 @@ export function LoadingScreen() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 3500);
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    const timer = setTimeout(
+      () => setIsLoading(false),
+      prefersReduced ? 250 : 2100
+    );
     return () => clearTimeout(timer);
   }, []);
 
@@ -16,68 +23,121 @@ export function LoadingScreen() {
       {isLoading && (
         <motion.div
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.1 }}
-          transition={{ duration: 0.8, ease: "easeInOut" }}
-          className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-primary"
+          exit={{
+            opacity: 0,
+            clipPath: "inset(0 0 100% 0)",
+            transition: { duration: 0.75, ease: [0.16, 1, 0.3, 1] },
+          }}
+          style={{ clipPath: "inset(0 0 0% 0)" }}
+          className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-primary px-6 select-none"
         >
-          {/* Radial glow behind text */}
-          <div className="absolute inset-0 flex items-center justify-center">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.5 }}
+          {/* Ambient radial aura */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.4, ease: "easeOut" }}
+            className="absolute w-[420px] h-[420px] sm:w-[560px] sm:h-[560px] rounded-full pointer-events-none"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(212,175,55,0.16) 0%, rgba(232,180,184,0.06) 42%, transparent 72%)",
+            }}
+          />
+
+          {/* Orbital Luxury Monogram Crest */}
+          <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center mb-6">
+            <svg
+              viewBox="0 0 120 120"
+              className="absolute inset-0 w-full h-full animate-spin-slow"
+              aria-hidden="true"
+            >
+              <circle
+                cx="60"
+                cy="60"
+                r="55"
+                fill="none"
+                stroke="rgba(212,175,55,0.28)"
+                strokeWidth="1"
+                strokeDasharray="4 6"
+              />
+            </svg>
+            <svg
+              viewBox="0 0 120 120"
+              className="absolute inset-0 w-full h-full"
+              aria-hidden="true"
+            >
+              <motion.circle
+                cx="60"
+                cy="60"
+                r="46"
+                fill="none"
+                stroke="url(#loaderGold)"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                initial={{ pathLength: 0, rotate: -90 }}
+                animate={{ pathLength: 1, rotate: 0 }}
+                transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1] }}
+              />
+              <defs>
+                <linearGradient id="loaderGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#d4af37" />
+                  <stop offset="50%" stopColor="#f8e8a6" />
+                  <stop offset="100%" stopColor="#e8b4b8" />
+                </linearGradient>
+              </defs>
+            </svg>
+
+            <motion.span
+              initial={{ opacity: 0, scale: 0.7 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 2, ease: "easeOut" }}
-              className="w-[500px] h-[500px] rounded-full"
-              style={{
-                background:
-                  "radial-gradient(circle, rgba(212,175,55,0.15) 0%, rgba(212,175,55,0.05) 40%, transparent 70%)",
-              }}
-            />
+              transition={{ duration: 0.7, delay: 0.2 }}
+              className="font-display text-2xl sm:text-3xl italic gradient-gold font-semibold"
+            >
+              P
+            </motion.span>
           </div>
 
           {/* Name */}
           <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.2, delay: 0.3, ease: "easeOut" }}
-            className="font-display text-5xl sm:text-7xl md:text-8xl font-bold drop-shadow-[0_0_20px_rgba(212,175,55,0.4)] gradient-gold relative z-10"
+            initial={{ opacity: 0, y: 18, letterSpacing: "0.28em" }}
+            animate={{ opacity: 1, y: 0, letterSpacing: "0.06em" }}
+            transition={{ duration: 1.1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="font-display text-4xl sm:text-5xl font-bold gradient-gold-shimmer relative z-10 text-center"
           >
             Purnima
           </motion.h1>
 
-          {/* Decorative line */}
-          <motion.div
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: 1, delay: 1.2, ease: "easeOut" }}
-            className="mt-6 h-[1px] w-32 bg-gradient-to-r from-transparent via-gold to-transparent"
-          />
+          {/* Progress shimmer bar */}
+          <div className="mt-5 w-36 h-[2px] bg-white/10 rounded-full overflow-hidden relative z-10">
+            <motion.div
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: 1.85, ease: [0.22, 1, 0.36, 1] }}
+              className="h-full w-full origin-left bg-gradient-to-r from-gold via-soft-pink to-gold"
+            />
+          </div>
 
           {/* Subtitle */}
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 1, delay: 1.8 }}
-            className="mt-6 text-muted text-sm sm:text-base tracking-[0.3em] uppercase font-body"
+            transition={{ duration: 0.8, delay: 0.6 }}
+            className="mt-5 text-muted text-xs sm:text-sm tracking-[0.32em] uppercase font-body text-center"
           >
-            Loading Beautiful Memories...
+            Every Story Begins With Love
           </motion.p>
 
-          {/* Animated dots */}
-          <div className="mt-8 flex gap-2">
-            {[0, 1, 2].map((i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0.2 }}
-                animate={{ opacity: [0.2, 1, 0.2] }}
-                transition={{
-                  duration: 1.5,
-                  repeat: Infinity,
-                  delay: i * 0.2,
-                }}
-                className="w-2 h-2 rounded-full bg-gold"
-              />
-            ))}
-          </div>
+          {/* Skip / Enter button */}
+          <motion.button
+            type="button"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.7 }}
+            whileHover={{ opacity: 1 }}
+            transition={{ delay: 0.8 }}
+            onClick={() => setIsLoading(false)}
+            className="mt-8 text-[11px] uppercase tracking-[0.25em] text-gold/80 hover:text-gold transition-colors cursor-pointer"
+          >
+            Enter Story →
+          </motion.button>
         </motion.div>
       )}
     </AnimatePresence>

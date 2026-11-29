@@ -1,6 +1,8 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Heart, RotateCcw, Sparkles } from "lucide-react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
 const letterLines = [
@@ -16,103 +18,231 @@ const letterLines = [
   "And every future I imagine has you in it.",
 ];
 
+const petalPositions = [
+  { left: "12%", duration: "11s", delay: "0.5s" },
+  { left: "28%", duration: "14s", delay: "3.2s" },
+  { left: "46%", duration: "12s", delay: "1.6s" },
+  { left: "64%", duration: "15s", delay: "4.1s" },
+  { left: "79%", duration: "10s", delay: "0.2s" },
+  { left: "91%", duration: "13s", delay: "2.4s" },
+];
+
 export function LoveLetterSection() {
+  const [isOpen, setIsOpen] = useState(false);
+
   return (
-    <section id="love-letter" className="section-padding relative overflow-hidden">
+    <section
+      id="love-letter"
+      className="section-padding relative overflow-hidden"
+    >
       {/* Background */}
-      <div className="absolute inset-0 bg-gradient-to-b from-primary to-secondary/30" />
+      <div className="absolute inset-0 bg-gradient-to-b from-primary via-secondary/25 to-primary" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] bg-gold/5 rounded-full blur-[140px] pointer-events-none" />
 
       <div className="relative z-10 w-full container-responsive">
-        <SectionHeading title="A Letter From My Heart" />
+        <SectionHeading
+          eyebrow="Chapter II · Love Letter"
+          title="A Letter From My Heart"
+          subtitle="Sealed in gold, written with every quiet thought of you."
+        />
 
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="relative"
-        >
-          {/* Letter card */}
-          <div className="paper-texture rounded-2xl p-8 sm:p-12 md:p-16 relative overflow-hidden">
-            {/* Gold border */}
-            <div className="absolute inset-0 rounded-2xl border border-gold/20" />
-            <div className="absolute inset-[4px] rounded-2xl border border-gold/10" />
-
-            {/* Corner ornaments */}
-            <div className="absolute top-4 left-4 w-8 h-8 border-t-2 border-l-2 border-gold/30 rounded-tl-lg" />
-            <div className="absolute top-4 right-4 w-8 h-8 border-t-2 border-r-2 border-gold/30 rounded-tr-lg" />
-            <div className="absolute bottom-4 left-4 w-8 h-8 border-b-2 border-l-2 border-gold/30 rounded-bl-lg" />
-            <div className="absolute bottom-4 right-4 w-8 h-8 border-b-2 border-r-2 border-gold/30 rounded-br-lg" />
-
-            {/* Floating petals decoration */}
-            {[...Array(6)].map((_, i) => {
-              const petalStyles = [
-                { left: "15%", animationDuration: "10s", animationDelay: "1s" },
-                { left: "32%", animationDuration: "14s", animationDelay: "4s" },
-                { left: "48%", animationDuration: "12s", animationDelay: "2s" },
-                { left: "63%", animationDuration: "16s", animationDelay: "5s" },
-                { left: "78%", animationDuration: "9s", animationDelay: "0s" },
-                { left: "92%", animationDuration: "15s", animationDelay: "3s" },
-              ];
-              const style = petalStyles[i % petalStyles.length];
-              return (
-                <div
-                  key={i}
-                  className="absolute text-rose-gold/10 text-2xl animate-fall pointer-events-none"
-                  style={{
-                    left: style.left,
-                    top: "-5%",
-                    animationDuration: style.animationDuration,
-                    animationDelay: style.animationDelay,
-                  }}
-                  aria-hidden="true"
-                >
-                  🌸
-                </div>
-              );
-            })}
-
-            {/* Letter content */}
-            <div className="relative z-10 space-y-1">
-              <p className="font-handwritten text-gold text-2xl sm:text-3xl mb-8">
-                My Dearest Purnima,
-              </p>
-
-              {letterLines.map((line, index) =>
-                line === "" ? (
-                  <div key={index} className="h-4" />
-                ) : (
-                  <motion.p
-                    key={index}
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true, margin: "-20px" }}
-                    transition={{
-                      duration: 0.6,
-                      delay: index * 0.1,
-                      ease: "easeOut",
-                    }}
-                    className="font-handwritten text-lg sm:text-xl md:text-2xl text-soft-pink/90 leading-relaxed"
-                  >
-                    {line}
-                  </motion.p>
-                )
-              )}
-
-              <div className="h-6" />
-
-              <motion.p
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
+        <div className="max-w-xl mx-auto">
+          <AnimatePresence mode="wait">
+            {!isOpen ? (
+              /* Sealed Wax Envelope */
+              <motion.div
+                key="sealed-envelope"
+                initial={{ opacity: 0, y: 24, scale: 0.97 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 1.03, y: -10 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.8, delay: 1 }}
-                className="font-handwritten text-xl sm:text-2xl text-gold text-right"
+                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                className="relative"
               >
-                Forever yours ❤️
-              </motion.p>
-            </div>
-          </div>
-        </motion.div>
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(true)}
+                  data-cursor="Open"
+                  className="w-full text-left group relative paper-texture rounded-2xl p-5 sm:p-7 border border-gold/25 shadow-[0_24px_80px_rgba(0,0,0,0.65)] hover:border-gold/50 transition-all duration-500 overflow-hidden cursor-pointer"
+                >
+                  {/* Diagonal envelope fold lines */}
+                  <svg
+                    viewBox="0 0 800 420"
+                    preserveAspectRatio="none"
+                    className="absolute inset-0 w-full h-full pointer-events-none opacity-45"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M0 0 L400 225 L800 0"
+                      fill="rgba(212,175,55,0.04)"
+                      stroke="rgba(212,175,55,0.28)"
+                      strokeWidth="1.5"
+                    />
+                    <path
+                      d="M0 420 L315 180 M800 420 L485 180"
+                      stroke="rgba(212,175,55,0.16)"
+                      strokeWidth="1"
+                    />
+                  </svg>
+
+                  <div className="relative z-10 flex flex-col items-center justify-center py-4 sm:py-6 text-center">
+                    <span className="text-[11px] uppercase tracking-[0.28em] text-gold/75 font-body mb-5">
+                      For Purnima Only
+                    </span>
+
+                    {/* Wax Seal Medallion */}
+                    <motion.div
+                      whileHover={{ scale: 1.1, rotate: -6 }}
+                      whileTap={{ scale: 0.94 }}
+                      transition={{ type: "spring", stiffness: 280, damping: 16 }}
+                      className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center shadow-[0_12px_36px_rgba(212,175,55,0.45)]"
+                      style={{
+                        background:
+                          "radial-gradient(circle at 35% 30%, #f5e6a3 0%, #d4af37 45%, #8c6b17 100%)",
+                      }}
+                    >
+                      <div className="absolute inset-1.5 rounded-full border border-primary/30" />
+                      <div className="flex flex-col items-center">
+                        <Heart className="w-6 h-6 text-primary fill-primary/80 mb-0.5" />
+                        <span className="font-display text-[11px] font-bold tracking-[0.2em] text-primary">
+                          P &amp; A
+                        </span>
+                      </div>
+
+                      <div className="absolute -inset-3 rounded-full border border-gold/35 animate-pulse-glow pointer-events-none" />
+                    </motion.div>
+
+                    <p className="mt-4 font-handwritten text-lg sm:text-xl text-rose-gold group-hover:text-soft-pink transition-colors">
+                      Tap to break the wax seal &amp; read
+                    </p>
+                    <span className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] text-muted/75 font-body tracking-widest uppercase">
+                      <Sparkles className="w-3.5 h-3.5 text-gold" />
+                      Unfold Letter
+                    </span>
+                  </div>
+                </button>
+              </motion.div>
+            ) : (
+              /* Unfolded Parchment Letter */
+              <motion.div
+                key="opened-letter"
+                initial={{ opacity: 0, y: 20, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 10, scale: 0.98 }}
+                transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                className="relative"
+              >
+                <div className="paper-texture rounded-2xl p-5 sm:p-7 md:p-9 relative overflow-hidden shadow-[0_28px_90px_rgba(0,0,0,0.7)]">
+                  {/* Gold border */}
+                  <div className="absolute inset-0 rounded-2xl border border-gold/25 pointer-events-none" />
+                  <div className="absolute inset-[5px] rounded-2xl border border-gold/10 pointer-events-none" />
+
+                  {/* Corner ornaments */}
+                  <div className="absolute top-4 left-4 w-8 h-8 border-t-2 border-l-2 border-gold/35 rounded-tl-lg pointer-events-none" />
+                  <div className="absolute top-4 right-4 w-8 h-8 border-t-2 border-r-2 border-gold/35 rounded-tr-lg pointer-events-none" />
+                  <div className="absolute bottom-4 left-4 w-8 h-8 border-b-2 border-l-2 border-gold/35 rounded-bl-lg pointer-events-none" />
+                  <div className="absolute bottom-4 right-4 w-8 h-8 border-b-2 border-r-2 border-gold/35 rounded-br-lg pointer-events-none" />
+
+                  {/* Deterministic floating petals */}
+                  {petalPositions.map((style, i) => (
+                    <div
+                      key={i}
+                      className="absolute text-rose-gold/15 text-2xl animate-fall pointer-events-none"
+                      style={{
+                        left: style.left,
+                        top: "-5%",
+                        animationDuration: style.duration,
+                        animationDelay: style.delay,
+                      }}
+                      aria-hidden="true"
+                    >
+                      🌸
+                    </div>
+                  ))}
+
+                  {/* Letter Content */}
+                  <div className="relative z-10 space-y-1">
+                    <motion.p
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.6 }}
+                      className="font-handwritten text-gold text-xl sm:text-2xl mb-5"
+                    >
+                      My Dearest Purnima,
+                    </motion.p>
+
+                    {letterLines.map((line, index) =>
+                      line === "" ? (
+                        <div key={index} className="h-4" />
+                      ) : (
+                        <motion.p
+                          key={index}
+                          initial={{ opacity: 0, x: -16, filter: "blur(5px)" }}
+                          animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+                          transition={{
+                            duration: 0.65,
+                            delay: 0.15 + index * 0.11,
+                            ease: [0.16, 1, 0.3, 1],
+                          }}
+                          className="font-handwritten text-lg sm:text-xl text-soft-pink/90 leading-relaxed"
+                        >
+                          {line}
+                        </motion.p>
+                      )
+                    )}
+
+                    <div className="h-5" />
+
+                    {/* Animated SVG Flourish + Signature */}
+                    <div className="flex flex-col items-end">
+                      <svg
+                        viewBox="0 0 180 34"
+                        className="w-36 h-8 mb-1 overflow-visible"
+                        aria-hidden="true"
+                      >
+                        <motion.path
+                          d="M6 22 C 42 4, 72 30, 108 14 C 132 4, 152 24, 174 12"
+                          fill="none"
+                          stroke="#d4af37"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          initial={{ pathLength: 0, opacity: 0 }}
+                          animate={{ pathLength: 1, opacity: 0.7 }}
+                          transition={{
+                            duration: 1.2,
+                            delay: 1.2,
+                            ease: [0.16, 1, 0.3, 1],
+                          }}
+                        />
+                      </svg>
+                      <motion.p
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.7, delay: 1.35 }}
+                        className="font-handwritten text-xl sm:text-2xl text-gold text-right leading-snug"
+                      >
+                        Forever yours,
+                        <br />
+                        <span className="text-rose-gold">Anand ❤️</span>
+                      </motion.p>
+                    </div>
+
+                    <div className="pt-5 flex justify-start">
+                      <button
+                        type="button"
+                        onClick={() => setIsOpen(false)}
+                        className="inline-flex items-center gap-2 text-xs font-body uppercase tracking-[0.2em] text-muted/70 hover:text-gold transition-colors cursor-pointer"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        Fold Letter Again
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
     </section>
   );

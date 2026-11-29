@@ -9,6 +9,8 @@ interface AnimatedTextProps {
   delay?: number;
   staggerDelay?: number;
   type?: "word" | "character";
+  blur?: boolean;
+  immediate?: boolean;
 }
 
 export function AnimatedText({
@@ -17,6 +19,8 @@ export function AnimatedText({
   delay = 0,
   staggerDelay = 0.05,
   type = "word",
+  blur = true,
+  immediate = false,
 }: AnimatedTextProps) {
   const units = type === "word" ? text.split(" ") : text.split("");
 
@@ -34,33 +38,38 @@ export function AnimatedText({
   const child: Variants = {
     hidden: {
       opacity: 0,
-      y: 20,
+      y: 16,
+      ...(blur ? { filter: "blur(6px)" } : {}),
     },
     visible: {
       opacity: 1,
       y: 0,
+      ...(blur ? { filter: "blur(0px)" } : {}),
       transition: {
-        type: "spring",
-        damping: 12,
-        stiffness: 100,
+        duration: 0.55,
+        ease: [0.16, 1, 0.3, 1],
       },
     },
   };
 
   return (
     <motion.span
-      className={cn("inline-flex flex-wrap", className)}
+      className={cn("inline-flex flex-wrap justify-center", className)}
       variants={container}
       initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: "-50px" }}
+      {...(immediate
+        ? { animate: "visible" }
+        : {
+            whileInView: "visible",
+            viewport: { once: true, margin: "-40px" },
+          })}
     >
       {units.map((unit, index) => (
         <motion.span
           key={index}
           variants={child}
           className="inline-block"
-          style={{ marginRight: type === "word" ? "0.3em" : undefined }}
+          style={{ marginRight: type === "word" ? "0.28em" : undefined }}
         >
           {unit === " " ? "\u00A0" : unit}
         </motion.span>

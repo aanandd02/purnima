@@ -8,7 +8,8 @@ interface Particle {
   vx: number;
   vy: number;
   size: number;
-  opacity: number;
+  baseOpacity: number;
+  phase: number;
   color: string;
 }
 
@@ -39,10 +40,11 @@ export function FloatingParticles({
           x: Math.random() * width,
           y: Math.random() * height,
           vx: (Math.random() - 0.5) * speed,
-          vy: (Math.random() - 0.5) * speed,
-          size: Math.random() * maxSize + 0.5,
-          opacity: Math.random() * 0.5 + 0.1,
-          color: colors[Math.floor(Math.random() * colors.length)],
+          vy: (Math.random() - 0.5) * speed - 0.04,
+          size: Math.random() * maxSize + 0.6,
+          baseOpacity: Math.random() * 0.5 + 0.15,
+          phase: Math.random() * Math.PI * 2,
+          color: colors[i % colors.length],
         });
       }
       return particles;
@@ -53,75 +55,103 @@ export function FloatingParticles({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    let width = 0;
+    let height = 0;
+
+    const drawFrame = (time: number, animatePositions: boolean) => {
+      ctx.clearRect(0, 0, width, height);
+
+      for (const p of particlesRef.current) {
+        if (animatePositions) {
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.x < -10) p.x = width + 10;
+          if (p.x > width + 10) p.x = -10;
+          if (p.y < -10) p.y = height + 10;
+          if (p.y > height + 10) p.y = -10;
+        }
+
+        const twinkle =
+          0.65 + 0.35 * Math.sin(time * 0.0018 + p.phase);
+        ctx.globalAlpha = p.baseOpacity * twinkle;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+
+        if (p.size > maxSize * 0.68) {
+          ctx.globalAlpha = p.baseOpacity * twinkle * 0.2;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    };
+
     const resize = () => {
       const parent = canvas.parentElement;
-      if (parent) {
-        canvas.width = parent.clientWidth;
-        canvas.height = parent.clientHeight;
+      if (!parent) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = parent.clientWidth;
+      height = parent.clientHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      particlesRef.current = initParticles(width, height);
+      if (prefersReduced) {
+        drawFrame(0, false);
       }
-      particlesRef.current = initParticles(canvas.width, canvas.height);
     };
 
     resize();
     window.addEventListener("resize", resize);
 
+    if (prefersReduced) {
+      return () => window.removeEventListener("resize", resize);
+    }
+
     let isVisible = true;
 
-    const animate = () => {
+    const animate = (time: number) => {
       if (!isVisible) return;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      particlesRef.current.forEach((p) => {
-        p.x += p.vx;
-        p.y += p.vy;
-
-        if (p.x < 0) p.x = canvas.width;
-        if (p.x > canvas.width) p.x = 0;
-        if (p.y < 0) p.y = canvas.height;
-        if (p.y > canvas.height) p.y = 0;
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = p.opacity;
-        ctx.fill();
-      });
-
-      ctx.globalAlpha = 1;
+      drawFrame(time, true);
       animRef.current = requestAnimationFrame(animate);
     };
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         isVisible = entry.isIntersecting;
+        cancelAnimationFrame(animRef.current);
         if (isVisible) {
-          cancelAnimationFrame(animRef.current);
-          animate();
-        } else {
-          cancelAnimationFrame(animRef.current);
+          animRef.current = requestAnimationFrame(animate);
         }
       },
       { threshold: 0.01 }
     );
 
     observer.observe(canvas);
-    animate();
+    animRef.current = requestAnimationFrame(animate);
 
     return () => {
       window.removeEventListener("resize", resize);
       observer.disconnect();
       cancelAnimationFrame(animRef.current);
     };
-  }, [initParticles]);
+  }, [initParticles, maxSize]);
 
   return (
     <canvas
       ref={canvasRef}
-      className={`absolute inset-0 pointer-events-none ${className || ""}`}
+      className={`absolute inset-0 w-full h-full pointer-events-none ${className || ""}`}
       aria-hidden="true"
     />
   );

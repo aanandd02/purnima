@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Play, Pause, Volume2, VolumeX } from "lucide-react";
+import { withBasePath } from "@/lib/utils";
 
 export function MusicPlayer() {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -55,7 +56,7 @@ export function MusicPlayer() {
     <>
       {/* Audio element - replace src with your actual music file */}
       <audio ref={audioRef} loop preload="none">
-        <source src="/audio/background-music.mp3" type="audio/mpeg" />
+        <source src={withBasePath("/audio/background-music.mp3")} type="audio/mpeg" />
       </audio>
 
       <motion.div

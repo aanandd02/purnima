@@ -1,10 +1,12 @@
+import { withBasePath } from "@/lib/utils";
+
 export interface ImageData {
   src: string;
   alt: string;
   caption: string;
 }
 
-export const allImages: ImageData[] = [
+const rawImages: ImageData[] = [
   {
     src: "/images/purnima-1.jpeg",
     alt: "Purnima - A radiant moment",
@@ -96,6 +98,11 @@ export const allImages: ImageData[] = [
     caption: "Forever isn't long enough with you.",
   },
 ];
+
+export const allImages: ImageData[] = rawImages.map((image) => ({
+  ...image,
+  src: withBasePath(image.src),
+}));
 
 // Images for Hero section (Photo 11 - Saree photo)
 export const heroImage = allImages[10];

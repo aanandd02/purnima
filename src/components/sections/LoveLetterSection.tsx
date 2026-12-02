@@ -162,29 +162,38 @@ export function LoveLetterSection() {
 
                   {/* Letter Content */}
                   <div className="relative z-10 space-y-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-gold/15">
+                      <span className="text-[10px] font-body uppercase tracking-[0.24em] text-gold/75">
+                        Written In Quiet Hours
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full border border-gold/25 bg-gold/10 text-[10px] font-body uppercase tracking-[0.2em] text-gold">
+                        P ♥ A
+                      </span>
+                    </div>
+
                     <motion.p
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.6 }}
-                      className="font-handwritten text-gold text-xl sm:text-2xl mb-5"
+                      className="font-handwritten text-gold text-2xl sm:text-2xl mb-4"
                     >
                       My Dearest Purnima,
                     </motion.p>
 
                     {letterLines.map((line, index) =>
                       line === "" ? (
-                        <div key={index} className="h-4" />
+                        <div key={index} className="h-3.5 sm:h-4" />
                       ) : (
                         <motion.p
                           key={index}
-                          initial={{ opacity: 0, x: -16, filter: "blur(5px)" }}
+                          initial={{ opacity: 0, x: -12, filter: "blur(4px)" }}
                           animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
                           transition={{
                             duration: 0.65,
                             delay: 0.15 + index * 0.11,
                             ease: [0.16, 1, 0.3, 1],
                           }}
-                          className="font-handwritten text-lg sm:text-xl text-soft-pink/90 leading-relaxed"
+                          className="font-handwritten text-[1.22rem] sm:text-xl text-soft-pink/95 leading-[1.8]"
                         >
                           {line}
                         </motion.p>
@@ -231,7 +240,7 @@ export function LoveLetterSection() {
                       <button
                         type="button"
                         onClick={() => setIsOpen(false)}
-                        className="inline-flex items-center gap-2 text-xs font-body uppercase tracking-[0.2em] text-muted/70 hover:text-gold transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-2 min-h-[44px] px-3 -ml-3 rounded-full text-xs font-body uppercase tracking-[0.2em] text-muted/80 hover:text-gold transition-colors cursor-pointer"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                         Fold Letter Again

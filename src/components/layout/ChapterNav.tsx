@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Compass, X } from "lucide-react";
+import { Compass, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { scrollToTarget } from "@/hooks/useSmoothScroll";
 import { cn } from "@/lib/utils";
 
@@ -69,6 +69,11 @@ export function ChapterNav() {
     scrollToTarget(`#${id}`);
   };
 
+  const handleStep = (delta: number) => {
+    const nextIdx = (activeIndex + delta + chapters.length) % chapters.length;
+    handleJump(chapters[nextIdx].id);
+  };
+
   return (
     <>
       {/* Desktop Right-Edge Chapter Rail */}
@@ -115,13 +120,13 @@ export function ChapterNav() {
       </motion.nav>
 
       {/* Mobile & Tablet Floating Chapter Pill */}
-      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[75] xl:hidden flex flex-col items-center">
+      <div className="fixed bottom-[max(0.85rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-[75] xl:hidden flex flex-col items-center">
         <AnimatePresence>
           {mobileMenuOpen && (
             <>
               {/* Dismiss backdrop */}
               <div
-                className="fixed inset-0 z-[-1]"
+                className="fixed inset-0 z-[-1] bg-black/45 backdrop-blur-[2px]"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-hidden="true"
               />
@@ -131,11 +136,11 @@ export function ChapterNav() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 10, scale: 0.95 }}
                 transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                className="mb-3 w-64 glass-strong rounded-2xl p-2 border border-gold/30 shadow-[0_20px_50px_rgba(0,0,0,0.75)]"
+                className="mb-3 w-[min(86vw,20rem)] glass-strong rounded-2xl p-2.5 border border-gold/30 shadow-[0_20px_50px_rgba(0,0,0,0.8)]"
                 role="menu"
                 aria-label="Jump to story chapter"
               >
-                <div className="grid grid-cols-1 gap-0.5 max-h-[55vh] overflow-y-auto">
+                <div className="grid grid-cols-2 gap-1 max-h-[55vh] overflow-y-auto">
                   {chapters.map((chapter, idx) => {
                     const isActive = activeId === chapter.id;
                     return (
@@ -145,14 +150,14 @@ export function ChapterNav() {
                         role="menuitem"
                         onClick={() => handleJump(chapter.id)}
                         className={cn(
-                          "w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-body transition-colors cursor-pointer",
+                          "w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-xl text-xs font-body transition-colors cursor-pointer",
                           isActive
-                            ? "bg-gold/15 text-gold font-medium"
-                            : "text-white/80 hover:bg-white/5 hover:text-white"
+                            ? "bg-gold/18 text-gold font-medium border border-gold/30"
+                            : "text-white/80 hover:bg-white/5 hover:text-white border border-transparent"
                         )}
                       >
-                        <span className="tracking-wide">{chapter.label}</span>
-                        <span className="text-[10px] tracking-[0.2em] text-gold/65">
+                        <span className="tracking-wide truncate pr-1">{chapter.label}</span>
+                        <span className="text-[10px] tracking-[0.16em] text-gold/65 shrink-0">
                           {String(idx + 1).padStart(2, "0")}
                         </span>
                       </button>
@@ -164,25 +169,47 @@ export function ChapterNav() {
           )}
         </AnimatePresence>
 
-        <motion.button
-          type="button"
+        <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 2.3, duration: 0.5 }}
-          onClick={() => setMobileMenuOpen((open) => !open)}
-          aria-expanded={mobileMenuOpen}
-          aria-label="Open chapter navigation"
-          className="glass-strong rounded-full px-4 py-2 border border-gold/30 shadow-[0_8px_28px_rgba(0,0,0,0.6)] flex items-center gap-2.5 cursor-pointer hover:border-gold/55 transition-colors"
+          className="glass-strong rounded-full p-1 border border-gold/30 shadow-[0_8px_28px_rgba(0,0,0,0.65)] flex items-center gap-0.5"
         >
-          {mobileMenuOpen ? (
-            <X className="w-3.5 h-3.5 text-gold" />
-          ) : (
-            <Compass className="w-3.5 h-3.5 text-gold" />
-          )}
-          <span className="text-[11px] font-body uppercase tracking-[0.2em] text-white/90 whitespace-nowrap">
-            {String(activeIndex + 1).padStart(2, "0")} · {activeChapter.label}
-          </span>
-        </motion.button>
+          <button
+            type="button"
+            onClick={() => handleStep(-1)}
+            aria-label="Previous chapter"
+            className="w-9 h-9 rounded-full flex items-center justify-center text-gold/75 hover:text-gold hover:bg-white/5 transition-colors cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            aria-expanded={mobileMenuOpen}
+            aria-label="Open chapter navigation"
+            className="h-9 px-3 rounded-full flex items-center gap-2 cursor-pointer hover:bg-white/5 transition-colors"
+          >
+            {mobileMenuOpen ? (
+              <X className="w-3.5 h-3.5 text-gold shrink-0" />
+            ) : (
+              <Compass className="w-3.5 h-3.5 text-gold shrink-0" />
+            )}
+            <span className="text-[11px] font-body uppercase tracking-[0.18em] text-white/95 whitespace-nowrap">
+              {String(activeIndex + 1).padStart(2, "0")} · {activeChapter.label}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleStep(1)}
+            aria-label="Next chapter"
+            className="w-9 h-9 rounded-full flex items-center justify-center text-gold/75 hover:text-gold hover:bg-white/5 transition-colors cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </motion.div>
       </div>
     </>
   );

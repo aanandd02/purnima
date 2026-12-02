@@ -62,12 +62,22 @@ export function HeroSection() {
       ref={containerRef}
       id="hero"
       onMouseMove={handleMouseMove}
-      className="relative h-dvh min-h-[560px] flex items-center justify-center overflow-hidden"
+      className="relative min-h-[100dvh] pt-16 pb-20 sm:py-0 flex items-center justify-center overflow-hidden"
     >
       {/* Background gradient */}
       <motion.div
         style={{ scale: bgScale }}
         className="absolute inset-0 gradient-luxury-bg"
+      />
+
+      {/* Luminous Purnima (Full Moon) Celestial Glow */}
+      <div
+        className="absolute top-[22%] sm:top-[26%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] sm:w-[440px] sm:h-[440px] rounded-full pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(248,232,166,0.12) 0%, rgba(232,180,184,0.06) 38%, transparent 70%)",
+        }}
+        aria-hidden="true"
       />
 
       {/* Interactive Cursor Spotlight */}
@@ -103,7 +113,7 @@ export function HeroSection() {
                 src={heroLeftImage.src}
                 alt={heroLeftImage.alt}
                 fill
-                className="object-cover scale-105"
+                className="object-cover object-[50%_20%] scale-105"
                 sizes="(max-width: 1024px) 144px, 176px"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
@@ -126,7 +136,7 @@ export function HeroSection() {
                 src={heroRightImage.src}
                 alt={heroRightImage.alt}
                 fill
-                className="object-cover scale-105"
+                className="object-cover object-[50%_20%] scale-105"
                 sizes="(max-width: 1024px) 160px, 192px"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
@@ -195,15 +205,46 @@ export function HeroSection() {
             {/* Ambient Halo */}
             <div className="absolute -inset-4 rounded-full bg-gold/15 blur-2xl animate-pulse-glow pointer-events-none" />
 
-            <div className="relative w-28 h-28 sm:w-32 sm:h-32 md:w-36 md:h-36 rounded-full overflow-hidden border-2 border-gold/45 glow-gold mx-auto">
+            {/* Mobile-only delicate orbiting photo lockets */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.7 }}
+              animate={{ opacity: 0.72, scale: 1 }}
+              transition={{ duration: 1, delay: 2.2 }}
+              className="sm:hidden absolute -left-11 top-2 w-11 h-11 rounded-full overflow-hidden border border-gold/40 glow-gold pointer-events-none animate-float"
+            >
+              <Image
+                src={heroLeftImage.src}
+                alt=""
+                fill
+                className="object-cover object-[50%_20%]"
+                sizes="44px"
+              />
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.7 }}
+              animate={{ opacity: 0.72, scale: 1 }}
+              transition={{ duration: 1, delay: 2.3 }}
+              style={{ animationDelay: "1.6s" }}
+              className="sm:hidden absolute -right-11 bottom-2 w-11 h-11 rounded-full overflow-hidden border border-rose-gold/40 glow-rose pointer-events-none animate-float"
+            >
+              <Image
+                src={heroRightImage.src}
+                alt=""
+                fill
+                className="object-cover object-[50%_20%]"
+                sizes="44px"
+              />
+            </motion.div>
+
+            <div className="relative w-32 h-32 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-full overflow-hidden border-2 border-gold/50 glow-gold mx-auto">
               <Image
                 src={heroImage.src}
                 alt={heroImage.alt}
                 fill
-                className="object-cover"
+                className="object-cover object-[50%_18%]"
                 priority
                 fetchPriority="high"
-                sizes="(max-width: 640px) 112px, (max-width: 768px) 128px, 144px"
+                sizes="(max-width: 640px) 128px, (max-width: 768px) 144px, 160px"
               />
             </div>
           </motion.div>
@@ -230,12 +271,21 @@ export function HeroSection() {
             />
           </p>
 
+          <motion.p
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 2.65, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-1.5 text-[11px] sm:text-xs font-body text-muted/85 tracking-wide max-w-sm mx-auto"
+          >
+            Like the full moon, you quietly illuminate every night of mine.
+          </motion.p>
+
           {/* Luxury CTA Buttons */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.85, delay: 2.85, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-5 sm:mt-6 w-full"
+            className="flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3 mt-5 sm:mt-6 w-full"
           >
             <motion.a
               href="#about"
@@ -245,7 +295,7 @@ export function HeroSection() {
               }}
               whileHover={{ scale: 1.04, y: -2 }}
               whileTap={{ scale: 0.97 }}
-              className="group relative overflow-hidden flex items-center gap-2 px-5 py-2.5 rounded-full border border-gold/50 bg-gold/10 text-gold hover:bg-gold/20 transition-colors duration-300 font-body text-[11px] sm:text-xs tracking-[0.2em] uppercase shadow-[0_0_24px_rgba(212,175,55,0.18)]"
+              className="group relative overflow-hidden w-full max-w-[235px] sm:w-auto justify-center min-h-[44px] flex items-center gap-2 px-5 py-2.5 rounded-full border border-gold/50 bg-gold/12 text-gold hover:bg-gold/20 transition-colors duration-300 font-body text-[11px] sm:text-xs tracking-[0.2em] uppercase shadow-[0_0_24px_rgba(212,175,55,0.2)]"
             >
               <Sparkles className="w-3.5 h-3.5 group-hover:rotate-12 transition-transform" />
               Explore Our Story
@@ -259,7 +309,7 @@ export function HeroSection() {
               }}
               whileHover={{ scale: 1.04, y: -2 }}
               whileTap={{ scale: 0.97 }}
-              className="group relative overflow-hidden flex items-center gap-2 px-5 py-2.5 rounded-full border border-rose-gold/45 bg-rose-gold/5 text-rose-gold hover:bg-rose-gold/15 transition-colors duration-300 font-body text-[11px] sm:text-xs tracking-[0.2em] uppercase"
+              className="group relative overflow-hidden w-full max-w-[235px] sm:w-auto justify-center min-h-[44px] flex items-center gap-2 px-5 py-2.5 rounded-full border border-rose-gold/45 bg-rose-gold/8 text-rose-gold hover:bg-rose-gold/15 transition-colors duration-300 font-body text-[11px] sm:text-xs tracking-[0.2em] uppercase"
             >
               <BookOpen className="w-3.5 h-3.5 group-hover:-rotate-6 transition-transform" />
               View Memories
@@ -268,14 +318,14 @@ export function HeroSection() {
         </div>
       </motion.div>
 
-      {/* Scroll Indicator */}
+      {/* Scroll Indicator (kept cleanly above mobile ChapterNav pill) */}
       <motion.button
         type="button"
         onClick={() => scrollToTarget("#about")}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 3.1, duration: 0.8 }}
-        className="absolute bottom-7 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 cursor-pointer group"
+        className="hidden sm:flex xl:flex absolute bottom-[4.75rem] xl:bottom-7 left-1/2 -translate-x-1/2 flex-col items-center gap-1.5 cursor-pointer group"
         aria-label="Scroll to first chapter"
       >
         <span className="text-muted/60 group-hover:text-gold transition-colors text-[10px] tracking-[0.28em] uppercase font-body">

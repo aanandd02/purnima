@@ -2,15 +2,26 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "lucide-react";
+import {
+  X,
+  ChevronLeft,
+  ChevronRight,
+  ZoomIn,
+  ZoomOut,
+  Play,
+  Pause,
+} from "lucide-react";
 import Image from "next/image";
 import { ImageData } from "@/lib/images";
 import { closeTopLayer, attachClosedByFallback } from "@/lib/dialog";
+import { setSmoothScrollPaused } from "@/hooks/useSmoothScroll";
+import { cn } from "@/lib/utils";
 
 interface LightboxProps {
   images: ImageData[];
   initialIndex: number;
   isOpen: boolean;
+  autoStartSlideshow?: boolean;
   onClose: () => void;
 }
 
@@ -36,25 +47,37 @@ export function Lightbox({
   images,
   initialIndex,
   isOpen,
+  autoStartSlideshow = false,
   onClose,
 }: LightboxProps) {
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [direction, setDirection] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(autoStartSlideshow);
   const [prevInitialIndex, setPrevInitialIndex] = useState(initialIndex);
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
-  const [touchStart, setTouchStart] = useState(0);
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [prevAutoStart, setPrevAutoStart] = useState(autoStartSlideshow);
 
-  if (initialIndex !== prevInitialIndex || isOpen !== prevIsOpen) {
+  const touchStartRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  if (
+    initialIndex !== prevInitialIndex ||
+    isOpen !== prevIsOpen ||
+    autoStartSlideshow !== prevAutoStart
+  ) {
     setPrevInitialIndex(initialIndex);
     setPrevIsOpen(isOpen);
+    setPrevAutoStart(autoStartSlideshow);
     setCurrentIndex(initialIndex);
     setDirection(0);
     setIsZoomed(false);
+    setIsPlaying(isOpen ? autoStartSlideshow : false);
   }
 
   const handleClose = useCallback(() => {
+    setIsPlaying(false);
     closeTopLayer(dialogRef.current, () => {
       setIsZoomed(false);
       onClose();
@@ -82,15 +105,43 @@ export function Lightbox({
     } else if (!isOpen && dialog.open) {
       dialog.close();
     }
+
+    setSmoothScrollPaused(isOpen);
+    return () => setSmoothScrollPaused(false);
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || !isPlaying || images.length <= 1) return;
+    const timer = setInterval(goNext, 4000);
+    return () => clearInterval(timer);
+  }, [isOpen, isPlaying, goNext, images.length]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    thumbRefs.current[currentIndex]?.scrollIntoView({
+      behavior: "smooth",
+      inline: "center",
+      block: "nearest",
+    });
+  }, [currentIndex, isOpen]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || !isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") goNext();
-      if (e.key === "ArrowLeft") goPrev();
+      if (e.key === "ArrowRight") {
+        setIsPlaying(false);
+        goNext();
+      }
+      if (e.key === "ArrowLeft") {
+        setIsPlaying(false);
+        goPrev();
+      }
+      if (e.key === " ") {
+        e.preventDefault();
+        setIsPlaying((p) => !p);
+      }
     };
 
     const handleCancel = (e: Event) => {
@@ -110,13 +161,18 @@ export function Lightbox({
   }, [isOpen, handleClose, goNext, goPrev]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
-    setTouchStart(e.touches[0].clientX);
+    touchStartRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+    };
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    const diff = touchStart - e.changedTouches[0].clientX;
-    if (Math.abs(diff) > 50) {
-      if (diff > 0) goNext();
+    const dx = touchStartRef.current.x - e.changedTouches[0].clientX;
+    const dy = touchStartRef.current.y - e.changedTouches[0].clientY;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      setIsPlaying(false);
+      if (dx > 0) goNext();
       else goPrev();
     }
   };
@@ -129,7 +185,7 @@ export function Lightbox({
     <dialog
       ref={dialogRef}
       aria-labelledby="lightbox-title"
-      className="luxury-dialog flex flex-col items-center justify-between p-4 sm:p-6"
+      className="luxury-dialog flex flex-col items-center justify-between px-3 sm:px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       {...({ closedby: "any" } as Record<string, string>)}
     >
       {isOpen && (
@@ -140,15 +196,40 @@ export function Lightbox({
 
           {/* Top Bar */}
           <div className="w-full max-w-6xl flex items-center justify-between z-20 pt-1">
-            <span className="px-3.5 py-1.5 rounded-full glass text-xs font-body tracking-[0.2em] text-gold/90">
+            <span className="px-3.5 py-2 rounded-full glass text-xs font-body tracking-[0.2em] text-gold/95">
               {currentIndex + 1} / {images.length}
             </span>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setIsZoomed((z) => !z)}
-                className="p-2.5 rounded-full glass hover:bg-white/10 transition-colors cursor-pointer"
+                onClick={() => setIsPlaying((p) => !p)}
+                className={cn(
+                  "px-3 py-2 min-h-[44px] rounded-full glass hover:bg-white/10 transition-colors cursor-pointer inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] font-body",
+                  isPlaying ? "text-gold border-gold/45" : "text-white/85"
+                )}
+                aria-label={isPlaying ? "Pause slideshow" : "Play slideshow"}
+              >
+                {isPlaying ? (
+                  <>
+                    <Pause className="w-4 h-4 text-gold" />
+                    <span className="hidden sm:inline">Pause</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-4 h-4 text-gold" />
+                    <span className="hidden sm:inline">Slideshow</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsPlaying(false);
+                  setIsZoomed((z) => !z);
+                }}
+                className="w-11 h-11 rounded-full glass hover:bg-white/10 transition-colors cursor-pointer flex items-center justify-center"
                 aria-label={isZoomed ? "Zoom out" : "Zoom in"}
               >
                 {isZoomed ? (
@@ -162,7 +243,7 @@ export function Lightbox({
                 type="button"
                 onClick={handleClose}
                 autoFocus
-                className="p-2.5 rounded-full glass hover:bg-white/10 transition-colors cursor-pointer"
+                className="w-11 h-11 rounded-full glass hover:bg-white/10 transition-colors cursor-pointer flex items-center justify-center"
                 aria-label="Close lightbox"
               >
                 <X className="w-5 h-5 text-white" />
@@ -172,14 +253,17 @@ export function Lightbox({
 
           {/* Center Image Stage */}
           <div
-            className="relative flex-1 w-full max-w-5xl flex items-center justify-center my-3 overflow-hidden"
+            className="relative flex-1 w-full max-w-5xl flex items-center justify-center my-2 sm:my-3 overflow-hidden"
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
           >
             <button
               type="button"
-              onClick={goPrev}
-              className="absolute left-1 sm:left-3 z-20 p-3 rounded-full glass-strong hover:border-gold/40 hover:bg-gold/10 transition-all cursor-pointer"
+              onClick={() => {
+                setIsPlaying(false);
+                goPrev();
+              }}
+              className="absolute left-0.5 sm:left-3 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full glass-strong hover:border-gold/40 hover:bg-gold/10 transition-all cursor-pointer flex items-center justify-center"
               aria-label="Previous image"
             >
               <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
@@ -194,25 +278,31 @@ export function Lightbox({
                 animate="center"
                 exit="exit"
                 transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-                className="flex flex-col items-center justify-center max-w-[84vw] sm:max-w-3xl"
+                className="flex flex-col items-center justify-center max-w-[calc(100vw-5.75rem)] sm:max-w-3xl"
               >
                 <motion.div
-                  animate={{ scale: isZoomed ? 1.45 : 1 }}
+                  animate={{ scale: isZoomed ? 1.4 : 1 }}
                   transition={{ type: "spring", stiffness: 260, damping: 24 }}
-                  onClick={() => setIsZoomed((z) => !z)}
-                  className="relative rounded-xl overflow-hidden border border-gold/20 shadow-[0_24px_80px_rgba(0,0,0,0.8)] cursor-zoom-in"
+                  onClick={() => {
+                    setIsPlaying(false);
+                    setIsZoomed((z) => !z);
+                  }}
+                  className={cn(
+                    "relative rounded-xl overflow-hidden border border-gold/25 shadow-[0_24px_80px_rgba(0,0,0,0.8)]",
+                    isZoomed ? "cursor-zoom-out" : "cursor-zoom-in"
+                  )}
                 >
                   <Image
                     src={activeImage.src}
                     alt={activeImage.alt}
                     width={activeImage.width}
                     height={activeImage.height}
-                    className="object-contain max-h-[64vh] w-auto mx-auto"
+                    className="object-contain max-h-[58vh] sm:max-h-[64vh] w-auto mx-auto"
                     priority
                   />
                 </motion.div>
 
-                <p className="mt-4 text-center text-soft-pink/90 font-handwritten text-xl sm:text-2xl tracking-wide">
+                <p className="mt-3 sm:mt-4 text-center text-soft-pink/95 font-handwritten text-xl sm:text-2xl tracking-wide px-2">
                   {activeImage.caption}
                 </p>
               </motion.div>
@@ -220,8 +310,11 @@ export function Lightbox({
 
             <button
               type="button"
-              onClick={goNext}
-              className="absolute right-1 sm:right-3 z-20 p-3 rounded-full glass-strong hover:border-gold/40 hover:bg-gold/10 transition-all cursor-pointer"
+              onClick={() => {
+                setIsPlaying(false);
+                goNext();
+              }}
+              className="absolute right-0.5 sm:right-3 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full glass-strong hover:border-gold/40 hover:bg-gold/10 transition-all cursor-pointer flex items-center justify-center"
               aria-label="Next image"
             >
               <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
@@ -229,15 +322,19 @@ export function Lightbox({
           </div>
 
           {/* Interactive Thumbnail Filmstrip */}
-          <div className="w-full max-w-4xl overflow-x-auto pb-1 z-20">
+          <div className="w-full max-w-4xl overflow-x-auto pb-1 z-20 no-scrollbar">
             <div className="flex items-center justify-start sm:justify-center gap-2 px-2 py-1">
               {images.map((img, idx) => {
                 const active = idx === currentIndex;
                 return (
                   <button
                     key={img.src}
+                    ref={(el) => {
+                      thumbRefs.current[idx] = el;
+                    }}
                     type="button"
                     onClick={() => {
+                      setIsPlaying(false);
                       setDirection(idx > currentIndex ? 1 : -1);
                       setIsZoomed(false);
                       setCurrentIndex(idx);
@@ -253,7 +350,7 @@ export function Lightbox({
                       src={img.src}
                       alt=""
                       fill
-                      className="object-cover"
+                      className="object-cover object-[50%_20%]"
                       sizes="48px"
                     />
                   </button>

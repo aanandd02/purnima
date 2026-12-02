@@ -7,7 +7,7 @@
   --color-gold: #d4af37;
   --color-rose-gold: #e8b4b8;
   --color-soft-pink: #f8d7da;
-  --color-muted: #a1a1aa;
+  --color-muted: #b4b4be;
   --color-foreground: #ffffff;
   --color-background: #050505;
 
@@ -58,6 +58,13 @@
     font-family: var(--font-inter), 'Inter', sans-serif;
     overflow-x: hidden;
     width: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
   }
 }
 
@@ -215,8 +222,10 @@
   pointer-events: none;
 }
 
-.spotlight-card:hover::before {
-  opacity: 1;
+@media (hover: hover) {
+  .spotlight-card:hover::before {
+    opacity: 1;
+  }
 }
 
 /* ===== Glow Effects ===== */
@@ -463,12 +472,14 @@ dialog.luxury-dialog::backdrop {
     );
 }
 
-/* ===== Gallery Auto-Fit Grid ===== */
-.gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 1.5rem;
-  width: 100%;
+/* ===== Hide Horizontal Scrollbar Cleanly ===== */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* ===== Film Grain & Warm Vignette ===== */

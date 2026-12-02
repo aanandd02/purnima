@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
-import { LayoutGrid, GalleryHorizontalEnd } from "lucide-react";
+import { LayoutGrid, GalleryHorizontalEnd, Play } from "lucide-react";
 import { allImages } from "@/lib/images";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Lightbox } from "@/components/ui/Lightbox";
@@ -13,10 +13,12 @@ import { cn } from "@/lib/utils";
 export function GallerySection() {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
+  const [startSlideshow, setStartSlideshow] = useState(false);
   const [viewMode, setViewMode] = useState<"masonry" | "strip">("masonry");
 
-  const openLightbox = (index: number) => {
+  const openLightbox = (index: number, autoplay = false) => {
     setLightboxIndex(index);
+    setStartSlideshow(autoplay);
     setLightboxOpen(true);
   };
 
@@ -44,27 +46,27 @@ export function GallerySection() {
           subtitle="A cinematic collection of her grace, smiles, and radiance captured in time."
         />
 
-        {/* View Mode Switcher */}
-        <div className="flex justify-center mb-5">
+        {/* View Mode Switcher & Slideshow Trigger */}
+        <div className="flex flex-wrap items-center justify-center gap-2.5 mb-5">
           <div className="inline-flex items-center p-1 rounded-full glass border border-gold/20 gap-1">
             <button
               type="button"
               onClick={() => setViewMode("masonry")}
               className={cn(
-                "inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] uppercase tracking-[0.18em] font-body transition-all cursor-pointer",
+                "inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 min-h-[38px] rounded-full text-[10px] sm:text-[11px] uppercase tracking-[0.16em] font-body transition-all cursor-pointer",
                 viewMode === "masonry"
                   ? "bg-gold/20 text-gold border border-gold/30"
                   : "text-muted hover:text-white"
               )}
             >
               <LayoutGrid className="w-3.5 h-3.5" />
-              Editorial Grid
+              Grid
             </button>
             <button
               type="button"
               onClick={() => setViewMode("strip")}
               className={cn(
-                "inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] uppercase tracking-[0.18em] font-body transition-all cursor-pointer",
+                "inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 min-h-[38px] rounded-full text-[10px] sm:text-[11px] uppercase tracking-[0.16em] font-body transition-all cursor-pointer",
                 viewMode === "strip"
                   ? "bg-gold/20 text-gold border border-gold/30"
                   : "text-muted hover:text-white"
@@ -74,6 +76,15 @@ export function GallerySection() {
               Cinema Strip
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => openLightbox(0, true)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-full glass border border-rose-gold/30 text-rose-gold hover:bg-rose-gold/15 hover:border-rose-gold/50 text-[10px] sm:text-[11px] uppercase tracking-[0.18em] font-body transition-all cursor-pointer"
+          >
+            <Play className="w-3 h-3 fill-rose-gold/80" />
+            Play Slideshow
+          </button>
         </div>
 
         {viewMode === "masonry" ? (
@@ -95,7 +106,7 @@ export function GallerySection() {
                 <button
                   type="button"
                   data-cursor="View"
-                  onClick={() => openLightbox(index)}
+                  onClick={() => openLightbox(index, false)}
                   className="w-full text-left block group cursor-pointer relative rounded-2xl overflow-hidden glass border border-white/10 hover:border-gold/35 transition-all duration-500 hover:shadow-[0_12px_36px_rgba(212,175,55,0.2)]"
                 >
                   <Image
@@ -108,14 +119,14 @@ export function GallerySection() {
                     sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
                   />
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent opacity-90 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-500" />
 
-                  <div className="absolute inset-0 flex flex-col justify-end p-3 sm:p-3.5 pointer-events-none">
-                    <h3 className="font-display text-xs sm:text-sm text-white font-semibold mb-0.5 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 delay-75">
+                  <div className="absolute inset-0 flex flex-col justify-end p-2.5 sm:p-3.5 pointer-events-none">
+                    <h3 className="font-display text-[11px] sm:text-sm text-white font-semibold leading-snug mb-0.5 md:opacity-0 md:translate-y-2 md:group-hover:opacity-100 md:group-hover:translate-y-0 transition-all duration-500 delay-75">
                       {image.caption}
                     </h3>
-                    <p className="text-gold/90 font-body text-[9px] uppercase tracking-[0.2em] opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 delay-150">
-                      Open Frame
+                    <p className="text-gold/90 font-body text-[8px] sm:text-[9px] uppercase tracking-[0.2em] md:opacity-0 md:translate-y-2 md:group-hover:opacity-100 md:group-hover:translate-y-0 transition-all duration-500 delay-150">
+                      Frame {String(index + 1).padStart(2, "0")} · Tap to View
                     </p>
                   </div>
                 </button>
@@ -124,7 +135,7 @@ export function GallerySection() {
           </div>
         ) : (
           /* Horizontal Cinema Filmstrip */
-          <div className="flex gap-4 sm:gap-5 overflow-x-auto pb-5 snap-x snap-mandatory">
+          <div className="flex gap-3.5 sm:gap-5 overflow-x-auto pb-4 snap-x snap-mandatory no-scrollbar -mx-2 px-2">
             {allImages.map((image, index) => (
               <motion.button
                 key={image.src}
@@ -132,24 +143,24 @@ export function GallerySection() {
                 data-cursor="View"
                 whileHover={{ y: -6, scale: 1.02 }}
                 transition={{ type: "spring", stiffness: 260, damping: 20 }}
-                onClick={() => openLightbox(index)}
-                className="snap-center flex-shrink-0 w-[55vw] sm:w-[220px] md:w-[250px] text-left group relative rounded-2xl overflow-hidden glass border border-gold/20 cursor-pointer"
+                onClick={() => openLightbox(index, false)}
+                className="snap-center flex-shrink-0 w-[72vw] sm:w-[230px] md:w-[250px] text-left group relative rounded-2xl overflow-hidden glass border border-gold/25 cursor-pointer"
               >
                 <div className="relative w-full aspect-[3/4] overflow-hidden">
                   <Image
                     src={image.src}
                     alt={image.alt}
                     fill
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="object-cover object-[50%_20%] transition-transform duration-700 group-hover:scale-105"
                     loading="lazy"
-                    sizes="(max-width: 640px) 55vw, 250px"
+                    sizes="(max-width: 640px) 72vw, 250px"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
                   <div className="absolute bottom-0 inset-x-0 p-3.5">
-                    <span className="text-[9px] uppercase tracking-[0.22em] text-gold/80 font-body">
+                    <span className="text-[9px] uppercase tracking-[0.22em] text-gold/85 font-body">
                       Frame {String(index + 1).padStart(2, "0")}
                     </span>
-                    <p className="font-display text-sm sm:text-base text-white font-semibold mt-0.5">
+                    <p className="font-display text-sm sm:text-base text-white font-semibold mt-0.5 leading-snug">
                       {image.caption}
                     </p>
                   </div>
@@ -164,7 +175,11 @@ export function GallerySection() {
         images={allImages}
         initialIndex={lightboxIndex}
         isOpen={lightboxOpen}
-        onClose={() => setLightboxOpen(false)}
+        autoStartSlideshow={startSlideshow}
+        onClose={() => {
+          setLightboxOpen(false);
+          setStartSlideshow(false);
+        }}
       />
     </section>
   );

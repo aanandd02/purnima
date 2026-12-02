@@ -6,6 +6,7 @@ import { LoadingScreen } from "@/components/layout/LoadingScreen";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { CursorGlow } from "@/components/layout/CursorGlow";
 import { ChapterNav } from "@/components/layout/ChapterNav";
+import { TopBar } from "@/components/layout/TopBar";
 
 // Section Components
 import { HeroSection } from "@/components/sections/HeroSection";
@@ -30,6 +31,7 @@ export default function Home() {
       {/* Premium Ambient & Navigation Utilities */}
       <ScrollProgress />
       <CursorGlow />
+      <TopBar />
       <ChapterNav />
 
       {/* Main Love Story Layout */}

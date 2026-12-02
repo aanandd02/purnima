@@ -5,6 +5,15 @@ import Lenis from "lenis";
 
 let sharedLenis: Lenis | null = null;
 
+export function setSmoothScrollPaused(paused: boolean) {
+  if (!sharedLenis) return;
+  if (paused) {
+    sharedLenis.stop();
+  } else {
+    sharedLenis.start();
+  }
+}
+
 export function scrollToTarget(target: string | number | HTMLElement) {
   if (sharedLenis) {
     sharedLenis.scrollTo(target, { duration: 1.25 });

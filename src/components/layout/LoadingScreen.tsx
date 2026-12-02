@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Music } from "lucide-react";
+import { romanticAudio } from "@/lib/romanticAudio";
 
 export function LoadingScreen() {
   const [isLoading, setIsLoading] = useState(true);
@@ -126,18 +128,32 @@ export function LoadingScreen() {
             Every Story Begins With Love
           </motion.p>
 
-          {/* Skip / Enter button */}
-          <motion.button
-            type="button"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 0.7 }}
-            whileHover={{ opacity: 1 }}
-            transition={{ delay: 0.8 }}
-            onClick={() => setIsLoading(false)}
-            className="mt-8 text-[11px] uppercase tracking-[0.25em] text-gold/80 hover:text-gold transition-colors cursor-pointer"
+          {/* Skip / Enter actions */}
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.75, duration: 0.5 }}
+            className="mt-8 flex flex-wrap items-center justify-center gap-3 relative z-10"
           >
-            Enter Story →
-          </motion.button>
+            <button
+              type="button"
+              onClick={() => {
+                void romanticAudio.start();
+                setIsLoading(false);
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-full border border-gold/45 bg-gold/10 text-[11px] uppercase tracking-[0.22em] text-gold hover:bg-gold/20 transition-colors cursor-pointer"
+            >
+              <Music className="w-3.5 h-3.5" />
+              Enter With Melody
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsLoading(false)}
+              className="px-4 py-2.5 min-h-[44px] text-[11px] uppercase tracking-[0.22em] text-muted/85 hover:text-gold transition-colors cursor-pointer"
+            >
+              Enter Story →
+            </button>
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>

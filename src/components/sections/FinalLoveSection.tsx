@@ -3,7 +3,8 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FloatingParticles } from "@/components/ui/FloatingParticles";
-import { Heart, Sparkles } from "lucide-react";
+import { Heart, Sparkles, ArrowUp } from "lucide-react";
+import { scrollToTarget } from "@/hooks/useSmoothScroll";
 
 const textLines = [
   "Every moment with you feels like a blessing.",
@@ -31,6 +32,7 @@ interface BurstParticle {
   size: number;
   alpha: number;
   color: string;
+  isHeart: boolean;
 }
 
 export function FinalLoveSection() {
@@ -57,9 +59,18 @@ export function FinalLoveSection() {
 
         ctx.globalAlpha = p.alpha;
         ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
+        if (p.isHeart) {
+          const s = p.size * 1.45;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y + s * 0.35);
+          ctx.bezierCurveTo(p.x - s, p.y - s * 0.4, p.x - s * 0.5, p.y - s * 1.15, p.x, p.y - s * 0.45);
+          ctx.bezierCurveTo(p.x + s * 0.5, p.y - s * 1.15, p.x + s, p.y - s * 0.4, p.x, p.y + s * 0.35);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       ctx.globalAlpha = 1;
 
@@ -101,17 +112,18 @@ export function FinalLoveSection() {
     const cy = canvas.height * 0.48;
     const palette = ["#d4af37", "#f8e8a6", "#e8b4b8", "#f8d7da", "#ffffff"];
 
-    for (let i = 0; i < 42; i++) {
-      const angle = (Math.PI * 2 * i) / 42 + (i % 3) * 0.08;
-      const speed = 3 + (i % 5) * 1.4;
+    for (let i = 0; i < 48; i++) {
+      const angle = (Math.PI * 2 * i) / 48 + (i % 3) * 0.08;
+      const speed = 3 + (i % 5) * 1.45;
       burstRef.current.push({
         x: cx,
         y: cy,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 2.2,
+        vy: Math.sin(angle) * speed - 2.4,
         size: 2 + (i % 3) * 1.2,
         alpha: 1,
         color: palette[i % palette.length],
+        isHeart: i % 3 === 0,
       });
     }
 
@@ -121,7 +133,7 @@ export function FinalLoveSection() {
   return (
     <section
       id="forever"
-      className="relative w-full py-12 md:py-16 flex flex-col items-center justify-center overflow-hidden bg-primary"
+      className="relative w-full pt-12 pb-24 md:pt-16 xl:pb-16 flex flex-col items-center justify-center overflow-hidden bg-primary"
     >
       <div className="absolute inset-0 bg-gradient-to-t from-primary via-secondary/15 to-primary pointer-events-none" />
 
@@ -252,7 +264,7 @@ export function FinalLoveSection() {
             whileHover={{ scale: 1.04 }}
             whileTap={{ scale: 0.95 }}
             onClick={triggerLoveBurst}
-            className="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full border border-gold/45 bg-gold/10 hover:bg-gold/20 text-gold text-xs uppercase tracking-[0.22em] font-body transition-colors cursor-pointer shadow-[0_0_24px_rgba(212,175,55,0.2)] relative z-10"
+            className="inline-flex items-center justify-center gap-2.5 min-h-[44px] px-6 py-2.5 rounded-full border border-gold/45 bg-gold/10 hover:bg-gold/20 text-gold text-xs uppercase tracking-[0.22em] font-body transition-colors cursor-pointer shadow-[0_0_24px_rgba(212,175,55,0.2)] relative z-10"
           >
             <Sparkles className="w-4 h-4" />
             {revealed ? "Shower Stardust Again" : "One Last Surprise"}
@@ -269,12 +281,20 @@ export function FinalLoveSection() {
           <h3 className="font-display text-lg sm:text-xl font-medium gradient-gold mb-2">
             Made With Love For Purnima 💛
           </h3>
-          <p className="text-muted/65 text-xs sm:text-sm font-body italic mb-2">
+          <p className="text-muted/75 text-xs sm:text-sm font-body italic mb-2">
             &ldquo;Some stories deserve their own universe.&rdquo;
           </p>
-          <p className="text-muted/45 text-xs font-body">
+          <p className="text-muted/55 text-xs font-body mb-5">
             Crafted by Anand with infinite love • {new Date().getFullYear()}
           </p>
+          <button
+            type="button"
+            onClick={() => scrollToTarget("#hero")}
+            className="inline-flex items-center gap-2 min-h-[40px] px-4 py-1.5 rounded-full glass border border-white/15 hover:border-gold/40 text-[10px] uppercase tracking-[0.22em] text-muted hover:text-gold font-body transition-colors cursor-pointer"
+          >
+            <ArrowUp className="w-3.5 h-3.5" />
+            Back To Beginning
+          </button>
         </motion.footer>
       </div>
     </section>

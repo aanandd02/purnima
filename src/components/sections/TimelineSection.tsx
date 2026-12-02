@@ -109,8 +109,8 @@ export function TimelineSection() {
               return (
                 <motion.div
                   key={event.title}
-                  initial={{ opacity: 0, x: isLeft ? -28 : 28 }}
-                  whileInView={{ opacity: 1, x: 0 }}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-60px" }}
                   transition={{
                     duration: 0.7,
@@ -144,12 +144,12 @@ export function TimelineSection() {
                       }`}
                     >
                       {image && (
-                        <div className="relative w-full aspect-[16/9] max-h-40 rounded-xl overflow-hidden mb-2.5 border border-white/10">
+                        <div className="relative w-full aspect-[4/3] sm:aspect-[16/10] max-h-48 rounded-xl overflow-hidden mb-2.5 border border-white/10">
                           <Image
                             src={image.src}
                             alt={image.alt}
                             fill
-                            className="object-cover transition-transform duration-700 group-hover:scale-105"
+                            className="object-cover object-[50%_20%] transition-transform duration-700 group-hover:scale-105"
                             loading="lazy"
                             sizes="(max-width: 768px) 100vw, 360px"
                           />

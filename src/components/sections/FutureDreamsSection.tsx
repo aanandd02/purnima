@@ -3,6 +3,7 @@
 import { useState, useRef } from "react";
 import {
   motion,
+  AnimatePresence,
   useMotionValue,
   useSpring,
   useMotionTemplate,
@@ -88,6 +89,12 @@ function DreamCard({
   const glareBg = useMotionTemplate`radial-gradient(280px circle at ${glareX}% ${glareY}%, rgba(212,175,55,0.16), transparent 70%)`;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (
+      typeof window !== "undefined" &&
+      !window.matchMedia("(hover: hover)").matches
+    ) {
+      return;
+    }
     const el = cardRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -162,7 +169,7 @@ function DreamCard({
                 "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-[0.18em] font-body transition-all",
                 wished
                   ? "bg-gold/20 text-gold border border-gold/35"
-                  : "bg-white/5 text-muted/60 opacity-0 group-hover:opacity-100"
+                  : "bg-white/5 text-muted/85 border border-white/10 sm:border-transparent sm:opacity-0 sm:group-hover:opacity-100"
               )}
             >
               {wished ? (
@@ -171,7 +178,7 @@ function DreamCard({
                   Wished
                 </>
               ) : (
-                "Make a Wish"
+                "Tap to Wish"
               )}
             </span>
           </span>
@@ -243,6 +250,22 @@ export function FutureDreamsSection() {
             />
           ))}
         </div>
+
+        <AnimatePresence>
+          {allWished && (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 6 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="mt-5 max-w-xl mx-auto text-center px-4 py-3 rounded-2xl glass border border-gold/35 shadow-[0_0_24px_rgba(212,175,55,0.16)]"
+            >
+              <p className="font-handwritten text-lg sm:text-xl text-gold">
+                &ldquo;Every single one of these dreams is already written in my prayers for us, Purnima.&rdquo; ✨
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </section>
   );
